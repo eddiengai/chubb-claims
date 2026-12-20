@@ -54,6 +54,7 @@ public class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) : DbCont
         cb.Properties<ClaimType>().HaveConversion<string>();
         cb.Properties<Market>().HaveConversion<string>();
         cb.Properties<StaffRole>().HaveConversion<string>();
+        cb.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }
 
     /// <summary>

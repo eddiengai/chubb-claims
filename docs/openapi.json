@@ -608,11 +608,7 @@
         "type": "object",
         "properties": {
           "reserveAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "reason": {
@@ -628,11 +624,7 @@
         "type": "object",
         "properties": {
           "approvedAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "note": {
@@ -698,27 +690,17 @@
             "format": "date"
           },
           "claimedAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "reserveAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "approvedAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -732,11 +714,7 @@
             "type": "string"
           },
           "coverageLimit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "claimantId": {
@@ -788,7 +766,14 @@
         }
       },
       "ClaimStatus": {
-        "type": "integer"
+        "enum": [
+          "Submitted",
+          "UnderReview",
+          "InfoRequested",
+          "Approved",
+          "Rejected",
+          "Settled"
+        ]
       },
       "ClaimSummaryDto": {
         "required": [
@@ -828,19 +813,11 @@
             "$ref": "#/components/schemas/ClaimStatus"
           },
           "claimedAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "reserveAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "claimantName": {
@@ -867,7 +844,10 @@
         }
       },
       "ClaimType": {
-        "type": "integer"
+        "enum": [
+          "Motor",
+          "Property"
+        ]
       },
       "DemoUserDto": {
         "required": [
@@ -930,7 +910,14 @@
         }
       },
       "Market": {
-        "type": "integer"
+        "enum": [
+          "Malaysia",
+          "Singapore",
+          "HongKong",
+          "Australia",
+          "Thailand",
+          "Indonesia"
+        ]
       },
       "MeDto": {
         "required": [
@@ -973,51 +960,29 @@
             "type": "string"
           },
           "underReview": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "infoRequested": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "awaitingSettlement": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "openTotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "closedLast30Days": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "avgDaysToDecision": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           }
@@ -1053,11 +1018,7 @@
             "type": "string"
           },
           "coverageLimit": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "startDate": {
@@ -1086,11 +1047,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -1200,11 +1159,7 @@
             "type": "string"
           },
           "claimedAmount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -1218,19 +1173,11 @@
         "type": "object",
         "properties": {
           "unassignedCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "openTotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "officers": {
@@ -1242,7 +1189,11 @@
         }
       },
       "UserRole": {
-        "type": "integer"
+        "enum": [
+          "Claimant",
+          "Officer",
+          "Manager"
+        ]
       }
     },
     "securitySchemes": {

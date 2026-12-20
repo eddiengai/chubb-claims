@@ -22,6 +22,9 @@ public class ReportingDbContext(DbContextOptions<ReportingDbContext> options) : 
         b.Entity<Notification>().HasIndex(n => n.RecipientId);
         b.Entity<ProcessedEvent>().HasKey(e => e.EventId);
     }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder cb) =>
+        cb.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 }
 
 /// <summary>The worker's latest known state of each claim (from the last event it saw).</summary>

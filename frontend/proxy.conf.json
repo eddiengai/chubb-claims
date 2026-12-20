@@ -1,0 +1,10 @@
+{
+  "/api/v1/reporting": {
+    "target": "http://localhost:5262",
+    "secure": false
+  },
+  "/api": {
+    "target": "http://localhost:5252",
+    "secure": false
+  }
+}
