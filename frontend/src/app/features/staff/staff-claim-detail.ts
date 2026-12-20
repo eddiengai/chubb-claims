@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from '../../shared/money';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -21,7 +22,7 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
  */
 @Component({
   selector: 'app-staff-claim-detail',
-  imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
+  imports: [RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
   template: `
     <a mat-button routerLink="/staff/claims"><mat-icon>arrow_back</mat-icon> Claims queue</a>
 
@@ -47,7 +48,7 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
               <button mat-stroked-button (click)="open('reject')"><mat-icon>cancel</mat-icon> Reject</button>
             }
             @if (can('adjustReserve')) {
-              <button mat-stroked-button (click)="openReserve(c)"><mat-icon>savings</mat-icon> Adjust reserve</button>
+              <button mat-stroked-button (click)="openReserve(c)"><mat-icon>price_change</mat-icon> Adjust reserve</button>
             }
             @if (can('settle')) {
               <button mat-flat-button (click)="run(api.settle(c.id), 'Claim settled')"><mat-icon>payments</mat-icon> Mark as settled</button>
@@ -74,7 +75,7 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
               <div class="panel">
                 <mat-form-field><mat-label>Approved amount</mat-label>
                   <input matInput type="number" [(ngModel)]="amount" /><span matTextSuffix>{{ c.currency }}</span>
-                  <mat-hint>Coverage limit {{ c.coverageLimit | currency: c.currency : 'code' }}</mat-hint></mat-form-field>
+                  <mat-hint>Coverage limit {{ c.coverageLimit | money: c.currency }}</mat-hint></mat-form-field>
                 <mat-form-field class="grow"><mat-label>Note (optional)</mat-label><input matInput [(ngModel)]="text" /></mat-form-field>
                 <button mat-flat-button [disabled]="amount() <= 0" (click)="run(api.approve(c.id, amount(), text() || null), 'Claim approved')">Approve</button>
                 <button mat-button (click)="open(null)">Cancel</button>
@@ -108,13 +109,13 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
             <dl>
               <dt>Claimant</dt><dd>{{ c.claimantName }}</dd>
               <dt>Policy</dt><dd>{{ c.policyNumber }} · {{ c.type }} · {{ c.market }}</dd>
-              <dt>Coverage limit</dt><dd>{{ c.coverageLimit | currency: c.currency : 'code' }}</dd>
+              <dt>Coverage limit</dt><dd>{{ c.coverageLimit | money: c.currency }}</dd>
               <dt>Incident date</dt><dd>{{ c.incidentDate | date: 'd MMM y' }}</dd>
               <dt>Description</dt><dd>{{ c.description }}</dd>
-              <dt>Claimed</dt><dd>{{ c.claimedAmount | currency: c.currency : 'code' }}</dd>
-              <dt>Case reserve</dt><dd><strong>{{ c.reserveAmount | currency: c.currency : 'code' }}</strong></dd>
+              <dt>Claimed</dt><dd>{{ c.claimedAmount | money: c.currency }}</dd>
+              <dt>Case reserve</dt><dd><strong>{{ c.reserveAmount | money: c.currency }}</strong></dd>
               @if (c.approvedAmount !== null && c.approvedAmount !== undefined) {
-                <dt>Approved</dt><dd>{{ c.approvedAmount | currency: c.currency : 'code' }}</dd>
+                <dt>Approved</dt><dd>{{ c.approvedAmount | money: c.currency }}</dd>
               }
               @if (c.decisionReason) { <dt>Decision notes</dt><dd>{{ c.decisionReason }}</dd> }
               <dt>Officer</dt><dd>{{ c.assignedOfficerName ?? 'Unassigned' }}</dd>

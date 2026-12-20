@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from '../../shared/money';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +12,7 @@ import { StatusBadge } from '../../shared/shared';
 
 @Component({
   selector: 'app-my-claims',
-  imports: [RouterLink, CurrencyPipe, DatePipe, MatButtonModule, MatCardModule, MatIconModule, MatTableModule, StatusBadge],
+  imports: [RouterLink, MoneyPipe, DatePipe, MatButtonModule, MatCardModule, MatIconModule, MatTableModule, StatusBadge],
   template: `
     <div class="header">
       <h1>My claims</h1>
@@ -38,7 +39,7 @@ import { StatusBadge } from '../../shared/shared';
             </ng-container>
             <ng-container matColumnDef="claimedAmount">
               <th mat-header-cell *matHeaderCellDef>Claimed</th>
-              <td mat-cell *matCellDef="let c">{{ c.claimedAmount | currency: c.currency : 'code' }}</td>
+              <td mat-cell *matCellDef="let c">{{ c.claimedAmount | money: c.currency }}</td>
             </ng-container>
             <ng-container matColumnDef="status">
               <th mat-header-cell *matHeaderCellDef>Status</th>

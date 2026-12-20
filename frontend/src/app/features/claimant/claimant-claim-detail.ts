@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from '../../shared/money';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,7 +15,7 @@ import { ClaimTimeline, StatusBadge } from '../../shared/shared';
 /** "Track my claim": status, timeline, decision, and answering the officer's questions. */
 @Component({
   selector: 'app-claimant-claim-detail',
-  imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
+  imports: [RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
   template: `
     <a mat-button routerLink="/claimant"><mat-icon>arrow_back</mat-icon> My claims</a>
 
@@ -46,10 +47,10 @@ import { ClaimTimeline, StatusBadge } from '../../shared/shared';
               <dt>Policy</dt><dd>{{ c.policyNumber }} ({{ c.type }}, {{ c.market }})</dd>
               <dt>Incident date</dt><dd>{{ c.incidentDate | date: 'd MMM y' }}</dd>
               <dt>Description</dt><dd>{{ c.description }}</dd>
-              <dt>Amount claimed</dt><dd>{{ c.claimedAmount | currency: c.currency : 'code' }}</dd>
+              <dt>Amount claimed</dt><dd>{{ c.claimedAmount | money: c.currency }}</dd>
               <dt>Handled by</dt><dd>{{ c.assignedOfficerName ?? 'Waiting for an officer' }}</dd>
               @if (c.approvedAmount !== null && c.approvedAmount !== undefined) {
-                <dt>Approved amount</dt><dd>{{ c.approvedAmount | currency: c.currency : 'code' }}</dd>
+                <dt>Approved amount</dt><dd>{{ c.approvedAmount | money: c.currency }}</dd>
               }
               @if (c.decisionReason) {
                 <dt>Decision notes</dt><dd>{{ c.decisionReason }}</dd>

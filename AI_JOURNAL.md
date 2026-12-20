@@ -94,6 +94,9 @@ I ran through the README demo script myself before pushing.
 - ✋ **Remove the up/down arrows** on amount fields: they're pointless for money. Removed everywhere, including the officer's approve and reserve fields.
 - ✋ **Date of incident needed a date picker.** Added a Material datepicker with future dates blocked. 📝 The AI pointed out that converting the date with `toISOString()` would shift it to UTC and could change the day in Malaysia (UTC+8), so the date is formatted in local time.
 - 📝 Side effect: the date picker pushed the initial bundle just over Angular's 500 kB warning budget, so the warning threshold was raised to 750 kB.
+- ✋ **Amounts showed as `MYR11,111.00`** with no space. I asked for a space. Angular's currency pipe can't add one, so the AI made a small shared `money` pipe (`MYR 11,111.00`) and used it on every screen for consistency.
+- ✋ **The "Adjust reserve" icon was a piggy bank** (`savings`). I asked for a proper icon; it's now `price_change`.
+- ✋ **Timeline bullets looked like radio buttons**, which suggests they're clickable. I asked for a flow or checklist style. It's now a vertical flow: completed steps have a filled green tick, a connecting line, and the claim's current step is highlighted with a "Current step" label. Closed claims end with a tick (settled) or a cross (rejected). 📝 The filled icons first rendered as outlines because the icon font was loaded without its fill axis; this was fixed in `index.html`.
 
 ### Things I should be able to explain in the walkthrough
 - Why the outbox and not "save then publish" (the dual-write problem).

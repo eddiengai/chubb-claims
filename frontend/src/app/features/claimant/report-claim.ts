@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from '../../shared/money';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,7 +25,7 @@ function toIsoDate(date: Date): string {
 @Component({
   selector: 'app-report-claim',
   imports: [
-    ReactiveFormsModule, CurrencyPipe, DatePipe,
+    ReactiveFormsModule, MoneyPipe, DatePipe,
     MatButtonModule, MatCardModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule,
   ],
   template: `
@@ -42,7 +43,7 @@ function toIsoDate(date: Date): string {
               }
             </mat-select>
             @if (selectedPolicy(); as p) {
-              <mat-hint>Coverage limit {{ p.coverageLimit | currency: p.currency : 'code' }}</mat-hint>
+              <mat-hint>Coverage limit {{ p.coverageLimit | money: p.currency }}</mat-hint>
             }
           </mat-form-field>
 

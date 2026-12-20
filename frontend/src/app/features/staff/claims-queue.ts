@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from '../../shared/money';
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -14,7 +15,7 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
 /** The officer's work queue: new claims to pick up, and the claims they own. */
 @Component({
   selector: 'app-claims-queue',
-  imports: [RouterLink, CurrencyPipe, DatePipe, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatTableModule, StatusBadge],
+  imports: [RouterLink, MoneyPipe, DatePipe, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatTableModule, StatusBadge],
   template: `
     <h1>Claims queue</h1>
 
@@ -54,7 +55,7 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
         </ng-container>
         <ng-container matColumnDef="reserve">
           <th mat-header-cell *matHeaderCellDef>Reserve</th>
-          <td mat-cell *matCellDef="let c">{{ c.reserveAmount | currency: c.currency : 'code' }}</td>
+          <td mat-cell *matCellDef="let c">{{ c.reserveAmount | money: c.currency }}</td>
         </ng-container>
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
