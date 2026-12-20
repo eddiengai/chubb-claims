@@ -97,6 +97,8 @@ I ran through the README demo script myself before pushing.
 - ✋ **Amounts showed as `MYR11,111.00`** with no space. I asked for a space. Angular's currency pipe can't add one, so the AI made a small shared `money` pipe (`MYR 11,111.00`) and used it on every screen for consistency.
 - ✋ **The "Adjust reserve" icon was a piggy bank** (`savings`). I asked for a proper icon; it's now `price_change`.
 - ✋ **Timeline bullets looked like radio buttons**, which suggests they're clickable. I asked for a flow or checklist style. It's now a vertical flow: completed steps have a filled green tick, a connecting line, and the claim's current step is highlighted with a "Current step" label. Closed claims end with a tick (settled) or a cross (rejected). 📝 The filled icons first rendered as outlines because the icon font was loaded without its fill axis; this was fixed in `index.html`.
+- ✋ **The sign-in page looked plain.** I asked for simple colour to look more professional. It now has a blue header band, a role-coloured initials avatar for each user (claimants blue, officers teal, manager purple) and a hover highlight.
+- ❓ **I asked what the browser tab icon was.** It was Angular's default logo. It's replaced with a simple shield-and-tick SVG. 📝 The AI suggested not using Chubb's logo or colours: a generic look is safer for a candidate's demo than borrowing the company's branding. I agreed.
 
 ### Things I should be able to explain in the walkthrough
 - Why the outbox and not "save then publish" (the dual-write problem).
