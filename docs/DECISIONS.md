@@ -82,9 +82,10 @@ Real authentication, document uploads, real email/SMS, payments, per-coverage ex
 
 ## What I would do next
 1. **Real identity:** Entra ID / OIDC in Angular, JWT validation in both services, and roles from claims.
-2. **Kafka hardening:** dead-letter topic, a schema registry (Avro or Protobuf) with compatibility rules for `ClaimEvent`, and Testcontainers tests covering the full outbox → Kafka → worker path.
-3. **More consumers**, showing the "publish once" benefit: real notifications (email/SMS), a finance consumer for payments, and fraud scoring on `ClaimSubmitted`.
-4. **Domain depth:** exposures and reserve lines per coverage, documents and photos (blob storage), payments and partial settlements, reopening claims, officer authority limits, and per-market rules and currencies.
-5. **Real-time UI:** SSE or SignalR push so claimants and dashboards update without polling.
-6. **Operations:** Postgres, migrations as a deployment step, OpenTelemetry tracing across API → Kafka → worker, health and readiness checks, CI pipeline, containers for the services, and outbox clean-up.
-7. **Frontend:** component and e2e tests (Playwright), an accessibility pass, and a responsive layout.
+2. **Rebuildable reporting, done properly:** the worker DB uses `EnsureCreated` (a projection to drop and replay), which only works while Kafka still holds every event (7-day default retention). In production: EF migrations for the worker too, and either indefinite retention on `claim-events` or a "re-publish snapshot" command from the API, plus a documented replay (reset consumer group offsets). Use a per-claim version number instead of `OccurredAt` for the out-of-order guard.
+3. **Kafka hardening:** dead-letter topic, a schema registry (Avro or Protobuf) with compatibility rules for `ClaimEvent`, and Testcontainers tests covering the full outbox → Kafka → worker path.
+4. **More consumers**, showing the "publish once" benefit: real notifications (email/SMS), a finance consumer for payments, and fraud scoring on `ClaimSubmitted`.
+5. **Domain depth:** exposures and reserve lines per coverage, documents and photos (blob storage), payments and partial settlements, reopening claims, officer authority limits, and per-market rules and currencies.
+6. **Real-time UI:** SSE or SignalR push so claimants and dashboards update without polling.
+7. **Operations:** Postgres, migrations as a deployment step, OpenTelemetry tracing across API → Kafka → worker, health and readiness checks, CI pipeline, containers for the services, and outbox clean-up.
+8. **Frontend:** component and e2e tests (Playwright), an accessibility pass, and a responsive layout.

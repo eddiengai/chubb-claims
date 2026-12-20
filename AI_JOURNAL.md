@@ -50,13 +50,18 @@ The AI generated the code in steps, with one commit per step. I reviewed each st
 - 📝 Git identity was my work email. The AI flagged that this would appear in a public repo sent to another company, and asked before committing. ✋ I chose my personal email for this repo only.
 - 📝 NuGet: the latest EF Core (11.x) targets .NET 11, so it's pinned to EF Core 10.0.16 to match the .NET 10 SDK. A transitive `Microsoft.OpenApi 2.0.0` had a high-severity advisory; it's pinned to 2.13.1.
 - ⚠ Kafka 4.0 in KRaft mode (no ZooKeeper) plus **kafbat/kafka-ui** (the maintained fork of provectus kafka-ui) in docker-compose.
+  - **My review:** I asked what KRaft was and what problem it solves. Kafka used to need a separate ZooKeeper cluster for its metadata; Kafka 4.0 removed that, so KRaft is just the current standard. ✅ Accepted.
 
 ### Claims.Api
 - ✅ State machine as a transition table inside the `Claim` aggregate. Controllers stay thin; every rule is unit-testable.
 - ⚠ **Outbox written automatically in `SaveChangesAsync`**: the aggregate raises events, and the DbContext turns them into outbox rows in the same transaction. Nobody can "forget" to publish. Sync `SaveChanges()` throws, to force the async path.
+  - **My review:** compared with adding outbox rows by hand in each action, this means a future action can't forget to publish. The trade-off is that it's less visible in the controllers, which a comment and DECISIONS.md cover. ✅ Accepted.
 - ⚠ **Initial reserve = claimed amount, capped at the coverage limit.** On approval, the reserve becomes the approved amount.
+  - **My review:** I asked how the reserve differs from the policy's coverage limit. The limit is a fixed ceiling from the policy; the reserve is the insurer's moving estimate of what it will really pay, within that ceiling. The AI was upfront that real insurers often start with an average reserve by claim type rather than trusting the claimed amount. I kept "claimed, capped at the limit" because it's simple and the officer adjusts it, and production would use type-based reserves agreed with the claims and actuarial teams. ✅ Accepted.
 - ⚠ **`allowedActions` on the claim DTO**: the UI shows only valid buttons, and the API still enforces the rules. Claimants get 404 (not 403) for other people's claims, so ids can't be probed.
+  - **My review:** the rules live in one place (the state machine), so the UI and the API can't disagree, and the UI is only a convenience. The API still returns 409/403 to anyone who bypasses it. 404 instead of 403 doesn't reveal that someone else's claim exists. ✅ Accepted.
 - ⚠ Only two status-related event types (`ClaimSubmitted`, `ClaimStatusChanged`) plus `ReserveAdjusted`. "Info requested" is a status change, not a separate event.
+  - **My review:** events carry the full claim state, so one generic status event covers every transition, and a new status won't need a new event type. The trade-off is that consumers filter by status instead of subscribing to, say, `ClaimApproved`. A specific event could be added later without breaking anything. ✅ Accepted.
 - 🐞 **Bugs found by the smoke test, fixed before committing:**
   - Validation attributes on record properties made MVC throw (500). Moved them onto the constructor parameters.
   - EF treated new history rows (with app-generated Guid ids) as existing rows and issued UPDATEs, causing a concurrency exception. Fixed by marking child ids `ValueGeneratedNever`.
@@ -65,9 +70,13 @@ The AI generated the code in steps, with one commit per step. I reviewed each st
 
 ### Claims.Worker
 - ⚠ The worker keeps a **TrackedClaim** table and **recomputes** each market's total, instead of adding and subtracting deltas. It's more robust to missed or replayed events. Events carry the full claim state, so the worker never calls the API.
+  - **My review:** a running +/− total goes wrong for good if Kafka redelivers an event (at-least-once delivery) or one is skipped. Overwriting each claim's row and re-summing gives the same answer on a duplicate and corrects itself on the next event, with event-ID dedup as a second guard. The trade-off is a sum query per event, which is fine at this scale. ✅ Accepted.
 - ⚠ Out-of-order guard: an event older than the last one seen for a claim does not overwrite state.
+  - **My review:** keying by ClaimId already keeps a claim's events in order, so this is a safety net that stops a late "Approved" event from reopening a settled claim. Caveat I'd raise: it compares timestamps from one API server's clock. With several API instances, a per-claim version number would be the safer comparison. ✅ Accepted.
 - ⚠ Manual offset commit after the DB save. Poison messages are logged and skipped (a DLQ is in the "next" list).
+  - **My review:** auto-commit can move the bookmark before the DB save, so a crash would lose the event. Committing after the save means at-least-once delivery, and duplicates are harmless because the consumer is idempotent. Skipping unreadable messages keeps one bad message from blocking everything behind it. The known gap is that skipped messages only exist in the logs; production would use a dead-letter topic. ✅ Accepted.
 - ⚠ The worker DB uses `EnsureCreated`, not migrations, because it is a rebuildable projection.
+  - **My review:** I asked what migrations actually are: versioned scripts that change table structure while keeping existing data. The API needs them because its DB is the source of truth. The worker's DB is a copy built from events, so "delete and replay" is acceptable. The catch is that a replay only works while Kafka still has every event (7-day default retention). ✅ Accepted for the demo, and ✋ I asked for the gap to be written down: it's now item 2 in DECISIONS.md "What I would do next" (worker migrations, plus indefinite retention or a snapshot re-publish).
 - 📝 SQLite can't `SUM` decimals, so sums are done in memory. That's fine at this scale and noted as a Postgres item.
 
 ### Tests
@@ -81,6 +90,7 @@ The AI generated the code in steps, with one commit per step. I reviewed each st
 - 🐞 The generated TypeScript types showed enums as numbers. .NET's OpenAPI generator reads the minimal-API JSON options, not the MVC ones. ✅ Fixed in the API, so the contract now says string enums and strictly numeric amounts.
 - 🐞 SQLite drops `DateTime.Kind`, so timestamps were sent without 'Z' and would display in the wrong time zone. ✅ Added a UTC value converter in both DbContexts.
 - ⚠ The dev proxy (`proxy.conf.json`) routes `/api/v1/reporting` to the worker and `/api` to the API, so no CORS is needed locally.
+  - **My review:** I asked how Kafka fits in. The browser never talks to Kafka: it reads everything over REST (API, plus the worker for reporting), and Kafka is only between backend services. CORS is a browser-only rule, so it doesn't apply to API → Kafka → worker. That connection would be secured in production with a private network, TLS, SASL and per-service ACLs (locally it's open). In production an API gateway would do the proxy's path routing. ✅ Accepted.
 - ✅ Clicked through in the browser: officer pick-up → approve; dashboard totals updated via Kafka; the claimant saw notifications.
 
 ---
