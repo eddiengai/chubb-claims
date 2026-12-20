@@ -18,7 +18,7 @@ public class UsersController(ClaimsDbContext db, CurrentUser user) : ControllerB
         var claimants = await db.Claimants.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
         var staff = (await db.Officers.AsNoTracking().ToListAsync()).OrderBy(o => o.Role).ThenBy(o => o.Name).ToList();
 
-        return claimants.Select(c => new DemoUserDto(c.Id, c.Name, UserRole.Claimant, $"Claimant · {c.Market}"))
+        return claimants.Select(c => new DemoUserDto(c.Id, c.Name, UserRole.Claimant, $"Claimant · {Markets.DisplayName(c.Market)}"))
             .Concat(staff.Select(o => o.Role == StaffRole.ClaimsManager
                 ? new DemoUserDto(o.Id, o.Name, UserRole.Manager, $"Claims manager · {o.Team}")
                 : new DemoUserDto(o.Id, o.Name, UserRole.Officer, $"Claims officer · {o.Team}")))

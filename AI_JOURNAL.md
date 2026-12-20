@@ -99,6 +99,7 @@ I ran through the README demo script myself before pushing.
 - ✋ **Timeline bullets looked like radio buttons**, which suggests they're clickable. I asked for a flow or checklist style. It's now a vertical flow: completed steps have a filled green tick, a connecting line, and the claim's current step is highlighted with a "Current step" label. Closed claims end with a tick (settled) or a cross (rejected). 📝 The filled icons first rendered as outlines because the icon font was loaded without its fill axis; this was fixed in `index.html`.
 - ✋ **The sign-in page looked plain.** I asked for simple colour to look more professional. It now has a blue header band, a role-coloured initials avatar for each user (claimants blue, officers teal, manager purple) and a hover highlight.
 - ❓ **I asked what the browser tab icon was.** It was Angular's default logo. It's replaced with a simple shield-and-tick SVG. 📝 The AI suggested not using Chubb's logo or colours: a generic look is safer for a candidate's demo than borrowing the company's branding. I agreed.
+- ✅ The AI noticed markets displayed as "HongKong" and asked whether to fix it. I said yes. The API keeps the enum code `HongKong` (it's part of the contract and the Kafka events), and the display name "Hong Kong" is applied only in presentation: a `market` pipe in Angular and `Markets.DisplayName` for the sign-in label.
 
 ### Things I should be able to explain in the walkthrough
 - Why the outbox and not "save then publish" (the dual-write problem).

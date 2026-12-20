@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
+import { MarketPipe } from '../../shared/market';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import { ClaimTimeline, StatusBadge } from '../../shared/shared';
 /** "Track my claim": status, timeline, decision, and answering the officer's questions. */
 @Component({
   selector: 'app-claimant-claim-detail',
-  imports: [RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
+  imports: [MarketPipe, RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
   template: `
     <a mat-button routerLink="/claimant"><mat-icon>arrow_back</mat-icon> My claims</a>
 
@@ -44,7 +45,7 @@ import { ClaimTimeline, StatusBadge } from '../../shared/shared';
           <mat-card-header><mat-card-title>Claim details</mat-card-title></mat-card-header>
           <mat-card-content>
             <dl>
-              <dt>Policy</dt><dd>{{ c.policyNumber }} ({{ c.type }}, {{ c.market }})</dd>
+              <dt>Policy</dt><dd>{{ c.policyNumber }} ({{ c.type }}, {{ c.market | market }})</dd>
               <dt>Incident date</dt><dd>{{ c.incidentDate | date: 'd MMM y' }}</dd>
               <dt>Description</dt><dd>{{ c.description }}</dd>
               <dt>Amount claimed</dt><dd>{{ c.claimedAmount | money: c.currency }}</dd>

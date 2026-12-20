@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
+import { MarketPipe } from '../../shared/market';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,7 +25,7 @@ function toIsoDate(date: Date): string {
 /** First notice of loss: the claimant reports an incident against one of their policies. */
 @Component({
   selector: 'app-report-claim',
-  imports: [
+  imports: [MarketPipe, 
     ReactiveFormsModule, MoneyPipe, DatePipe,
     MatButtonModule, MatCardModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule,
   ],
@@ -38,7 +39,7 @@ function toIsoDate(date: Date): string {
             <mat-select formControlName="policyId">
               @for (p of policies(); track p.id) {
                 <mat-option [value]="p.id">
-                  {{ p.policyNumber }} · {{ p.type }} · {{ p.market }} (cover to {{ p.endDate | date: 'd MMM y' }})
+                  {{ p.policyNumber }} · {{ p.type }} · {{ p.market | market }} (cover to {{ p.endDate | date: 'd MMM y' }})
                 </mat-option>
               }
             </mat-select>

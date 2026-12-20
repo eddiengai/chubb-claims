@@ -43,6 +43,13 @@ public enum UserRole
 
 public static class Markets
 {
+    /// <summary>Human-readable name, e.g. HongKong → "Hong Kong".</summary>
+    public static string DisplayName(Market market) => market switch
+    {
+        Market.HongKong => "Hong Kong",
+        _ => market.ToString(),
+    };
+
     public static string CurrencyOf(Market market) => market switch
     {
         Market.Malaysia => "MYR",

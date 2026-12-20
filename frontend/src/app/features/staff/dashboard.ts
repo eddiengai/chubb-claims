@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
+import { MarketPipe } from '../../shared/market';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, timer } from 'rxjs';
@@ -19,7 +20,7 @@ const POLL_MS = 10_000;
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [MoneyPipe, DatePipe, MatCardModule, MatIconModule, MatTableModule],
+  imports: [MarketPipe, MoneyPipe, DatePipe, MatCardModule, MatIconModule, MatTableModule],
   template: `
     <h1>Team dashboard</h1>
 
@@ -33,7 +34,7 @@ const POLL_MS = 10_000;
     <div class="tiles">
       @for (m of reserves()?.markets ?? []; track m.market) {
         <mat-card class="tile">
-          <div class="label">{{ m.market }}</div>
+          <div class="label">{{ m.market | market }}</div>
           <div class="value">{{ m.totalOutstandingReserve | money: m.currency : '1.0-0' }}</div>
           <div class="muted">{{ m.openClaimCount }} open claim{{ m.openClaimCount === 1 ? '' : 's' }}</div>
         </mat-card>

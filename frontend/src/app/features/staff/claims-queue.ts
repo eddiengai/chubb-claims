@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
+import { MarketPipe } from '../../shared/market';
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -15,7 +16,7 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
 /** The officer's work queue: new claims to pick up, and the claims they own. */
 @Component({
   selector: 'app-claims-queue',
-  imports: [RouterLink, MoneyPipe, DatePipe, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatTableModule, StatusBadge],
+  imports: [MarketPipe, RouterLink, MoneyPipe, DatePipe, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatTableModule, StatusBadge],
   template: `
     <h1>Claims queue</h1>
 
@@ -51,7 +52,7 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
         </ng-container>
         <ng-container matColumnDef="type">
           <th mat-header-cell *matHeaderCellDef>Type / market</th>
-          <td mat-cell *matCellDef="let c">{{ c.type }} · {{ c.market }}</td>
+          <td mat-cell *matCellDef="let c">{{ c.type }} · {{ c.market | market }}</td>
         </ng-container>
         <ng-container matColumnDef="reserve">
           <th mat-header-cell *matHeaderCellDef>Reserve</th>

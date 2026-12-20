@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
+import { MarketPipe } from '../../shared/market';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
  */
 @Component({
   selector: 'app-staff-claim-detail',
-  imports: [RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
+  imports: [MarketPipe, RouterLink, MoneyPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, StatusBadge, ClaimTimeline],
   template: `
     <a mat-button routerLink="/staff/claims"><mat-icon>arrow_back</mat-icon> Claims queue</a>
 
@@ -108,7 +109,7 @@ type Panel = 'requestInfo' | 'approve' | 'reject' | 'adjustReserve' | null;
           <mat-card-content>
             <dl>
               <dt>Claimant</dt><dd>{{ c.claimantName }}</dd>
-              <dt>Policy</dt><dd>{{ c.policyNumber }} · {{ c.type }} · {{ c.market }}</dd>
+              <dt>Policy</dt><dd>{{ c.policyNumber }} · {{ c.type }} · {{ c.market | market }}</dd>
               <dt>Coverage limit</dt><dd>{{ c.coverageLimit | money: c.currency }}</dd>
               <dt>Incident date</dt><dd>{{ c.incidentDate | date: 'd MMM y' }}</dd>
               <dt>Description</dt><dd>{{ c.description }}</dd>
