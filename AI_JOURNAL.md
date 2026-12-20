@@ -42,4 +42,49 @@ I insisted on going through each decision one at a time and treating anything I 
 
 ---
 
-## Build log
+## Build log — 2026-12-20, ~19:25–19:55
+
+The AI generated the code in steps, with one commit per step. I reviewed each step's summary and the running app. **⚠ = a decision the AI made during the build that was not in the agreed design: I need to review it and be ready to defend it.**
+
+### Setup
+- 📝 Git identity was my work email. The AI flagged that this would appear in a public repo sent to another company, and asked before committing. ✋ I chose my personal email for this repo only.
+- 📝 NuGet: the latest EF Core (11.x) targets .NET 11, so it's pinned to EF Core 10.0.16 to match the .NET 10 SDK. A transitive `Microsoft.OpenApi 2.0.0` had a high-severity advisory; it's pinned to 2.13.1.
+- ⚠ Kafka 4.0 in KRaft mode (no ZooKeeper) plus **kafbat/kafka-ui** (the maintained fork of provectus kafka-ui) in docker-compose.
+
+### Claims.Api
+- ✅ State machine as a transition table inside the `Claim` aggregate. Controllers stay thin; every rule is unit-testable.
+- ⚠ **Outbox written automatically in `SaveChangesAsync`**: the aggregate raises events, and the DbContext turns them into outbox rows in the same transaction. Nobody can "forget" to publish. Sync `SaveChanges()` throws, to force the async path.
+- ⚠ **Initial reserve = claimed amount, capped at the coverage limit.** On approval, the reserve becomes the approved amount.
+- ⚠ **`allowedActions` on the claim DTO**: the UI shows only valid buttons, and the API still enforces the rules. Claimants get 404 (not 403) for other people's claims, so ids can't be probed.
+- ⚠ Only two status-related event types (`ClaimSubmitted`, `ClaimStatusChanged`) plus `ReserveAdjusted`. "Info requested" is a status change, not a separate event.
+- 🐞 **Bugs found by the smoke test, fixed before committing:**
+  - Validation attributes on record properties made MVC throw (500). Moved them onto the constructor parameters.
+  - EF treated new history rows (with app-generated Guid ids) as existing rows and issued UPDATEs, causing a concurrency exception. Fixed by marking child ids `ValueGeneratedNever`.
+  - "Settle a submitted claim" returned 403 instead of 409 because the assignment check ran first. Reordered so state errors (409) come before permission errors.
+- ✅ Verified with curl: full lifecycle, 409/403/400 cases, expired-policy validation, 21 events published.
+
+### Claims.Worker
+- ⚠ The worker keeps a **TrackedClaim** table and **recomputes** each market's total, instead of adding and subtracting deltas. It's more robust to missed or replayed events. Events carry the full claim state, so the worker never calls the API.
+- ⚠ Out-of-order guard: an event older than the last one seen for a claim does not overwrite state.
+- ⚠ Manual offset commit after the DB save. Poison messages are logged and skipped (a DLQ is in the "next" list).
+- ⚠ The worker DB uses `EnsureCreated`, not migrations, because it is a rebuildable projection.
+- 📝 SQLite can't `SUM` decimals, so sums are done in memory. That's fine at this scale and noted as a Postgres item.
+
+### Tests
+- ✅ 32 tests, all passing: 18 domain, 5 API integration (no Kafka; we assert on outbox rows), and 9 worker processor tests (duplicates, ordering, per-currency totals, notification routing).
+
+### End-to-end Kafka check (manual)
+- ✅ With `docker compose stop kafka`, a claim submitted through the API still returned **201**. The outbox logged "publish failed… events stay queued" and backed off. After `docker compose start kafka`, the event was published and the worker updated Malaysia's reserve from 2,400 to 17,400 MYR.
+- 🐞 Starting the API and the worker at the same time caused a file-lock build error. The services now start one after another (`--no-build` after one build).
+
+### Frontend
+- 🐞 The generated TypeScript types showed enums as numbers. .NET's OpenAPI generator reads the minimal-API JSON options, not the MVC ones. ✅ Fixed in the API, so the contract now says string enums and strictly numeric amounts.
+- 🐞 SQLite drops `DateTime.Kind`, so timestamps were sent without 'Z' and would display in the wrong time zone. ✅ Added a UTC value converter in both DbContexts.
+- ⚠ The dev proxy (`proxy.conf.json`) routes `/api/v1/reporting` to the worker and `/api` to the API, so no CORS is needed locally.
+- ✅ Clicked through in the browser: officer pick-up → approve; dashboard totals updated via Kafka; the claimant saw notifications.
+
+### Things I should be able to explain in the walkthrough
+- Why the outbox and not "save then publish" (the dual-write problem).
+- Why the consumer is idempotent (at-least-once delivery) and how per-claim ordering works (key = ClaimId).
+- Why a direct SQL `SUM` would be simpler at this size, and why I still chose events (many consumers, isolation, replay).
+- What is mocked (authentication, notifications) vs. real (authorisation, state rules, reserves).
