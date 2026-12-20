@@ -47,7 +47,7 @@ I insisted on going through each decision one at a time and treating anything I 
 The AI generated the code in steps, with one commit per step. I reviewed each step's summary and the running app. **⚠ = a decision the AI made during the build that was not in the agreed design: I need to review it and be ready to defend it.**
 
 ### Setup
-- 📝 Git identity was my work email. The AI flagged that this would appear in a public repo sent to another company, and asked before committing. ✋ I chose my personal email for this repo only.
+- 📝 My global Git identity wasn't the one I wanted on a public repo. The AI flagged it before the first commit. ✋ I set a different email for this repo only.
 - 📝 NuGet: the latest EF Core (11.x) targets .NET 11, so it's pinned to EF Core 10.0.16 to match the .NET 10 SDK. A transitive `Microsoft.OpenApi 2.0.0` had a high-severity advisory; it's pinned to 2.13.1.
 - ⚠ Kafka 4.0 in KRaft mode (no ZooKeeper) plus **kafbat/kafka-ui** (the maintained fork of provectus kafka-ui) in docker-compose.
   - **My review:** I asked what KRaft was and what problem it solves. Kafka used to need a separate ZooKeeper cluster for its metadata; Kafka 4.0 removed that, so KRaft is just the current standard. ✅ Accepted.
@@ -113,9 +113,3 @@ I ran through the README demo script myself before pushing.
 - ❓ **I asked whether the claims queue filter bar could be improved.** The AI pointed out three issues: mismatched heights between the toggle and the select, a tick that shifted the button width, and no result count. ✅ I accepted its proposal: an aligned 40px filter bar, an outlined "All statuses" select, no tick, and an "N claims" count.
 - 🧪 **Kafka outage test (demo step 9), done by me.** I stopped `claims-kafka` in Docker Desktop and submitted a claim as Priya. It was accepted (201). The dashboard's workload counts updated straight away (REST), but the Malaysia reserve stayed at MYR 18,400 and the API log showed "Outbox publish failed… events stay queued". When I started Kafka again, the event was published and processed, and the dashboard moved to MYR 19,288 / 4 open claims without a refresh. ✅ Pass.
 - ✋ **Found during that test:** Priya's notification only appeared after I refreshed her page, because My claims loaded notifications once. The AI had also flagged that the dashboard's polling would stop for good after one failed request. I asked for both fixes. Now a shared `poll()` helper refreshes every 10s, skips a failed round instead of stopping, and marks those requests as background so a downed worker doesn't pop an error every 10 seconds. My claims now refreshes both the claim statuses and the notifications. 📝 Verified by stopping the worker for 20s (no error pop-ups, last data kept), then having an officer pick up Priya's claim: her notification and status changed on screen without a refresh.
-
-### Things I should be able to explain in the walkthrough
-- Why the outbox and not "save then publish" (the dual-write problem).
-- Why the consumer is idempotent (at-least-once delivery) and how per-claim ordering works (key = ClaimId).
-- Why a direct SQL `SUM` would be simpler at this size, and why I still chose events (many consumers, isolation, replay).
-- What is mocked (authentication, notifications) vs. real (authorisation, state rules, reserves).
