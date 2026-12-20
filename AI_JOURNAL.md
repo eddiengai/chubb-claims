@@ -9,7 +9,7 @@ Entries are drafted with the AI from our session as we go, then reviewed and edi
 
 ## 2026-12-20 — Session 1: brief, setup, design (before any code)
 
-**Time:** design discussion until ~19:25 (start: _fill in_). Tool installation (Docker/WSL, Angular CLI, dotnet-ef) excluded.
+**Time:** design discussion ~19:00–19:25. Tool installation (Docker/WSL, Angular CLI, dotnet-ef) excluded.
 
 ### Understanding the brief
 - 📝 Asked the AI to summarise the brief, deliverables, time limit and whether a recording is needed. Target 2–3h, hard cap 5h; no recording; the AI journal *is* the process record.
