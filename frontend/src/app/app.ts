@@ -11,7 +11,7 @@ import { AuthService } from './core/auth';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule],
   template: `
     <mat-toolbar color="primary" class="toolbar">
-      <mat-icon>shield</mat-icon>
+      <img class="logo" src="favicon.svg" alt="" />
       <span class="brand">Claims Platform</span>
 
       @if (auth.user(); as user) {
@@ -36,6 +36,7 @@ import { AuthService } from './core/auth';
   `,
   styles: `
     .toolbar { position: sticky; top: 0; z-index: 10; gap: 8px; }
+    .logo { width: 28px; height: 28px; }
     .brand { font-weight: 500; margin-right: 16px; }
     nav a.active { background: rgba(0, 0, 0, 0.08); }
     .spacer { flex: 1; }
