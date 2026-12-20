@@ -21,7 +21,12 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
     <h1>Claims queue</h1>
 
     <div class="filters">
-      <mat-button-toggle-group [value]="assignee()" (change)="assignee.set($event.value)">
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        aria-label="Filter by assignee"
+        [value]="assignee()"
+        (change)="assignee.set($event.value)"
+      >
         @if (auth.role() === 'Officer') {
           <mat-button-toggle value="me">Assigned to me</mat-button-toggle>
         }
@@ -29,15 +34,21 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
         <mat-button-toggle value="all">All</mat-button-toggle>
       </mat-button-toggle-group>
 
-      <mat-form-field subscriptSizing="dynamic">
-        <mat-label>Status</mat-label>
-        <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
-          <mat-option [value]="null">Any status</mat-option>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="status-filter">
+        <mat-select
+          aria-label="Filter by status"
+          placeholder="All statuses"
+          [value]="status()"
+          (selectionChange)="status.set($event.value)"
+        >
+          <mat-option [value]="null">All statuses</mat-option>
           @for (s of statuses; track s) {
             <mat-option [value]="s">{{ label(s) }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
+
+      <span class="count">{{ claims().length }} claim{{ claims().length === 1 ? '' : 's' }}</span>
     </div>
 
     <mat-card>
@@ -77,7 +88,11 @@ import { StatusBadge, statusLabel } from '../../shared/shared';
     </mat-card>
   `,
   styles: `
-    .filters { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    /* Same 40px height for the toggle group and the outlined select, so the bar lines up. */
+    mat-button-toggle-group { --mat-button-toggle-height: 40px; }
+    .status-filter { width: 200px; --mat-form-field-container-height: 40px; --mat-form-field-container-vertical-padding: 8px; }
+    .count { margin-left: auto; color: var(--mat-sys-on-surface-variant); }
     table { width: 100%; }
     .empty { padding: 16px; color: var(--mat-sys-on-surface-variant); }
   `,
