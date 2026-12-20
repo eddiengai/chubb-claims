@@ -9,6 +9,10 @@ import { MatTableModule } from '@angular/material/table';
 import { ClaimsApi, ReportingApi } from '../../core/api';
 import { ClaimSummary, Notification } from '../../core/models';
 import { StatusBadge } from '../../shared/shared';
+import { poll } from '../../shared/poll';
+
+/** Claim statuses (REST) and notifications (worker, fed by Kafka) refresh while the page is open. */
+const REFRESH_MS = 10_000;
 
 @Component({
   selector: 'app-my-claims',
@@ -86,7 +90,7 @@ export class MyClaims {
   protected readonly notifications = signal<Notification[]>([]);
 
   constructor() {
-    this.api.listClaims().subscribe((c) => this.claims.set(c));
-    this.reporting.notifications().subscribe((n) => this.notifications.set(n));
+    poll(() => this.api.listClaims({}, true), REFRESH_MS, (c) => this.claims.set(c));
+    poll(() => this.reporting.notifications(), REFRESH_MS, (n) => this.notifications.set(n));
   }
 }

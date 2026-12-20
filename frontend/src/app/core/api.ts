@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { backgroundContext } from '../shared/poll';
 import {
   ClaimDetail,
   ClaimStatus,
@@ -26,12 +27,12 @@ export class ClaimsApi {
     return this.http.get<Policy[]>(`${this.base}/policies/mine`);
   }
 
-  listClaims(filter: { status?: ClaimStatus | null; assignee?: string | null; openOnly?: boolean } = {}) {
+  listClaims(filter: { status?: ClaimStatus | null; assignee?: string | null; openOnly?: boolean } = {}, background = false) {
     let params = new HttpParams();
     if (filter.status) params = params.set('status', filter.status);
     if (filter.assignee) params = params.set('assignee', filter.assignee);
     if (filter.openOnly) params = params.set('openOnly', true);
-    return this.http.get<ClaimSummary[]>(`${this.base}/claims`, { params });
+    return this.http.get<ClaimSummary[]>(`${this.base}/claims`, { params, context: background ? backgroundContext() : undefined });
   }
 
   getClaim(id: string) {
@@ -71,7 +72,7 @@ export class ClaimsApi {
   }
 
   teamWorkload() {
-    return this.http.get<TeamWorkload>(`${this.base}/team/workload`);
+    return this.http.get<TeamWorkload>(`${this.base}/team/workload`, { context: backgroundContext() });
   }
 }
 
@@ -82,10 +83,10 @@ export class ReportingApi {
   private readonly base = '/api/v1/reporting';
 
   outstandingReserves() {
-    return this.http.get<OutstandingReserves>(`${this.base}/outstanding-reserves`);
+    return this.http.get<OutstandingReserves>(`${this.base}/outstanding-reserves`, { context: backgroundContext() });
   }
 
   notifications() {
-    return this.http.get<Notification[]>(`${this.base}/notifications`);
+    return this.http.get<Notification[]>(`${this.base}/notifications`, { context: backgroundContext() });
   }
 }

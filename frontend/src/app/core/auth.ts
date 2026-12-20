@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanMatchFn, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
+import { BACKGROUND_REQUEST } from '../shared/poll';
 import { DemoUser, UserRole } from './models';
 
 const STORAGE_KEY = 'claims.user';
@@ -61,7 +62,7 @@ export const userHeaderInterceptor: HttpInterceptorFn = (req, next) => {
         (problem?.errors ? Object.values(problem.errors).flat().join(' ') : null) ??
         problem?.title ??
         'Something went wrong. Please try again.';
-      snackBar.open(message, 'Dismiss', { duration: 6000 });
+      if (!req.context.get(BACKGROUND_REQUEST)) snackBar.open(message, 'Dismiss', { duration: 6000 });
       return throwError(() => error);
     }),
   );

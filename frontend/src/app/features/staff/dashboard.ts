@@ -1,9 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../shared/money';
 import { MarketPipe } from '../../shared/market';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, timer } from 'rxjs';
+import { Component, inject, signal } from '@angular/core';
+import { poll } from '../../shared/poll';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
@@ -86,13 +85,9 @@ export class Dashboard {
   protected readonly workload = signal<TeamWorkload | null>(null);
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
     // Simple polling: right-sized for a dashboard where a few seconds of lag doesn't change decisions.
-    timer(0, POLL_MS)
-      .pipe(switchMap(() => this.reporting.outstandingReserves()), takeUntilDestroyed(destroyRef))
-      .subscribe((r) => this.reserves.set(r));
-    timer(0, POLL_MS)
-      .pipe(switchMap(() => this.api.teamWorkload()), takeUntilDestroyed(destroyRef))
-      .subscribe((w) => this.workload.set(w));
+    // A failed round is skipped and polling continues (e.g. while the worker restarts).
+    poll(() => this.reporting.outstandingReserves(), POLL_MS, (r) => this.reserves.set(r));
+    poll(() => this.api.teamWorkload(), POLL_MS, (w) => this.workload.set(w));
   }
 }
