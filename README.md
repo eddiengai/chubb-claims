@@ -1,4 +1,4 @@
-# Claims Platform
+# Claims Platform (Take-Home Assessment)
 
 A claims platform for motor and property claims across APAC markets. Claimants report incidents, track progress, answer questions and receive decisions. Claims officers pick up, assess and decide claims. Managers see team workload and outstanding liability per market.
 
