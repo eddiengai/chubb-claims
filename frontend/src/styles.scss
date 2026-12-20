@@ -37,3 +37,19 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+// Amount fields: no up/down spinner arrows (reviewer feedback: they add nothing for money input).
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+// Top-positioned snackbars sit just below the sticky toolbar instead of covering the navigation.
+.mat-mdc-snack-bar-container.below-toolbar {
+  margin-top: 72px;
+}

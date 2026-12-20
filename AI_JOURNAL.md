@@ -83,6 +83,18 @@ The AI generated the code in steps, with one commit per step. I reviewed each st
 - ⚠ The dev proxy (`proxy.conf.json`) routes `/api/v1/reporting` to the worker and `/api` to the API, so no CORS is needed locally.
 - ✅ Clicked through in the browser: officer pick-up → approve; dashboard totals updated via Kafka; the claimant saw notifications.
 
+---
+
+## 2026-12-20 — Session 2: my own testing and review (~20:05 onwards)
+
+I ran through the README demo script myself before pushing.
+
+- ✋ **Error messages appeared at the bottom of the screen**, far from where I was looking. I asked for them at the top. The AI first placed them over the toolbar, which hid the navigation, so it moved them just below the toolbar. Applied to every message in the app.
+- ✋ **The amount field accepted leading zeros** (`011`). I asked for this to be blocked. It's now validated as a money amount (no leading zeros, at most 2 decimals) with a clear error message.
+- ✋ **Remove the up/down arrows** on amount fields: they're pointless for money. Removed everywhere, including the officer's approve and reserve fields.
+- ✋ **Date of incident needed a date picker.** Added a Material datepicker with future dates blocked. 📝 The AI pointed out that converting the date with `toISOString()` would shift it to UTC and could change the day in Malaysia (UTC+8), so the date is formatted in local time.
+- 📝 Side effect: the date picker pushed the initial bundle just over Angular's 500 kB warning budget, so the warning threshold was raised to 750 kB.
+
 ### Things I should be able to explain in the walkthrough
 - Why the outbox and not "save then publish" (the dual-write problem).
 - Why the consumer is idempotent (at-least-once delivery) and how per-claim ordering works (key = ClaimId).
